@@ -1,0 +1,453 @@
+body {
+    font-family: 'EB Garamond', serif;
+    line-height: 1.6;
+    margin: 0;
+    padding: 0;
+    background-image: url(Background-scene.png);
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    background-color: #8AA58D;
+    }
+    
+    h1, h2, h3, h4, h5, h6, .popup-title, .card-title, .faq-question {
+        font-family: 'EB Garamond', serif;
+    }
+    
+    p, button {
+        font-family: 'Roboto Mono', monospace;
+    }
+    input::placeholder {
+        font-family: 'Roboto Mono', monospace;
+        font-size: 14px;
+    }
+
+    .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+    }
+
+    h1, h2, h3 {
+        color: #B38B58;
+        font-family: 'EB Garamond', serif;
+    }
+
+    .header {
+        background-color: #363D34;
+        text-align: left;
+        padding: 5px 20px;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        z-index: 100;
+        box-sizing: border-box;
+    }
+
+    .top-half {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 40px;
+    margin-top: 60px;
+    padding-top: 60px;
+    }
+
+    .top-container {
+    width: 48%;
+    }
+
+    .bottom-half {
+    display: flex;
+    justify-content: space-between;
+    }
+
+    .bottom-container {
+    /* the bottom containers also get a bit more spacing between them*/
+    width: 30%;
+    }
+
+    img {
+    /*this translates to make the photo the size of the container and
+    adjust the height accordingly*/
+    max-width: 100%;
+    height: auto;
+    }
+
+    nav {
+    margin-bottom: 20px;
+    }
+
+    nav a {
+    text-decoration: none;
+    color: #333;
+    }
+
+.popup-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 1000; 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.popup-overlay.hidden {
+    display: none;
+}
+
+.popup-box {
+    background-color: #4B5D48; 
+    color: #F8F8F8;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    width: 80%; 
+    max-width: 500px; 
+    text-align: left;
+    position: relative;
+}
+
+.popup-box-buttons {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+}
+
+.popup-box button{
+    text-align: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+}
+
+.welcome-box p {
+    margin-bottom: 20px;
+}
+
+.close-btn {
+    position: absolute;
+    top: 10px;
+    right: 20px;
+    font-size: 24px;
+    color: #F8F8F8;
+    cursor: pointer;
+}
+
+.btn {
+    padding: 10px 20px;
+    margin: 5px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background-color 0.3s;
+}
+
+.btn-dark {
+    background-color: #8B4513; 
+    color: white;
+}
+
+.btn-light {
+    background-color: #D2B48C; 
+    color: #4B5D48;
+}
+
+.btn-dark:hover { background-color: #6F370B; }
+.btn-light:hover { background-color: #C0A07C; }
+
+.btn-light-small {
+    padding: 8px 15px;
+    background-color: #D2B48C;
+    color: #4B5D48;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+/* --- MAIN PAGE STYLING (The Shelf Content) --- */
+
+.main-page-layout {
+    min-height: 100vh;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+header {
+    padding: 20px 50px;
+}
+
+.input-container {
+    display: flex;
+    justify-content: center;
+    padding-top: 50px;
+}
+
+.input-card {
+    background-color: #4B5D48;
+    color: #F8F8F8;
+    padding: 10px;
+    border-radius: 8px;
+    width: 90%;
+    max-width: 900px;
+    text-align: center;
+}
+
+.input-area {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 10px 0;
+}
+
+.input-form {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+}
+
+#add-book-btn {
+    height: 40px;
+    width: 300px;
+}
+
+#isbn-input {
+    padding: 10px;
+    border: none;
+    border-radius: 4px;
+    width: 195%;
+    font-size: 15px;
+}
+
+.footer-nav {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+}
+
+ .bookshelf-area {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px 60px 20px;
+}
+
+.bookshelf-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 30px;
+    padding-bottom: 40px;
+    position: relative;
+    z-index: 1;
+}
+
+.shelf-decoration {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    pointer-events: none;
+}
+
+.shelf-bar-dark {
+    height: 12px;
+    background: linear-gradient(to bottom, #592418, #3d1910);
+    border-radius: 2px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+}
+
+.shelf-bar-light {
+    height: 6px;
+    background-color: #b38b58;
+    margin-top: 2px;
+    border-radius: 2px;
+}
+
+/* Individual Book Styling */
+.book-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    /* Initial animation */
+    animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.book-cover-wrapper,
+.book-cover-container {
+    width: 100%;
+    aspect-ratio: 2/3;
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 5px 5px 15px rgba(0,0,0,0.3);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    position: relative;
+    background-color: #363D34; /* Placeholder color */
+}
+
+.book-cover-wrapper:hover,
+.book-cover-container:hover {
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: 8px 8px 20px rgba(0,0,0,0.4);
+    z-index: 10;
+}
+
+.book-cover-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Hover Delete Button */
+.delete-book-btn {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    background-color: #592418;
+    color: #EAE0D5;
+    border: none;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.2s;
+    z-index: 20;
+}
+
+.book-cover-wrapper:hover .delete-book-btn,
+.book-cover-container:hover .delete-book-btn {
+    opacity: 1;
+}
+
+/* Tooltip style for title on hover */
+.book-tooltip {
+    position: absolute;
+    bottom: -50px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: #EAE0D5;
+    color: #363D34;
+    padding: 8px;
+    border-radius: 4px;
+    width: 140%;
+    text-align: center;
+    font-size: 11px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    z-index: 20;
+}
+
+.book-item:hover .book-tooltip {
+    opacity: 1;
+}
+
+/* Toast Message */
+#message-box {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: #363D34;
+    color: #F8F8F8;
+    padding: 10px 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    z-index: 2000;
+    display: none;
+    border-left: 4px solid #B38B58;
+}
+
+.shelf-row {
+    background-color: #363D34; /* Solid dark background */
+    border-radius: 8px;
+    padding: 40px 30px 25px 30px; /* Top padding for space, bottom for shelf decoration */
+    margin-bottom: 50px; /* Space between shelves */
+    position: relative;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    width: 100%;
+    max-width: 900px; /* Limit width for 4 books */
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.shelf-row-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr); /* Exactly 4 columns */
+    gap: 20px;
+    justify-items: center;
+    align-items: end; /* Align books to the bottom of the shelf */
+}
+
+/* Decoration bars positioned absolutely at the bottom of each .shelf-row */
+.shelf-decoration {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+    overflow: hidden; 
+}
+
+.shelf-bar-dark { 
+    height: 12px; 
+    background: linear-gradient(to bottom, #592418, #3d1910); 
+}
+
+.shelf-bar-light { 
+    height: 6px; 
+    background-color: #b38b58; 
+    margin-top: 2px; 
+}
+
+
+    /*this collapses everything to one column at 768px*/
+    @media screen and (max-width: 768px) {
+    .top-container,
+    .bottom-container {
+    width: 100%;
+    margin-bottom: 20px;
+    }
+    .top-half,
+    .bottom-half {
+    flex-direction: column;
+    }
+    nav {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    }
+    nav a {
+    margin: 5px 0;
+    }
+
+    .shelf-row-grid {
+        grid-template-columns: repeat(2, 1fr); /* 2x2 on mobile for better visibility */
+        gap: 15px;
+    }
+    .shelf-row {
+        padding: 30px 15px 25px 15px;
+    }
+    }
+    

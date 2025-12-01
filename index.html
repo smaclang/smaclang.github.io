@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PixelShelf</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Roboto+Mono:ital,wght@0,100..700;1,100..700&display=swap" rel="stylesheet">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        #message-box.visible {
+            transform: translateX(-50%) translateY(0) !important;
+        }
+    </style>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Fallback variables
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        let db, auth, userId, booksRef;
+
+        // Expose Firebase functions globally
+        window.db = db;
+        window.booksRef = booksRef;
+        window.doc = doc;
+        window.setDoc = setDoc;
+        window.deleteDoc = deleteDoc;
+        window.onSnapshot = onSnapshot;
+
+        async function initFirebase() {
+            // If no config (running locally), skip Firebase
+            if (Object.keys(firebaseConfig).length === 0) {
+                console.log("Running locally. Using LocalStorage.");
+                return;
+            }
+
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+                window.db = db;
+
+                if (initialAuthToken) await signInWithCustomToken(auth, initialAuthToken);
+                else await signInAnonymously(auth);
+
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        userId = user.uid;
+                        booksRef = collection(db, `/artifacts/${appId}/users/${userId}/bookshelf`);
+                        window.booksRef = booksRef;
+                        if (window.startBookshelfListener) window.startBookshelfListener();
+                    }
+                });
+            } catch (err) { 
+                console.error("Auth error", err); 
+            }
+        }
+        initFirebase();
+    </script>
+</head>
+<body>
+
+    <div class="header">
+        <h1>PixelShelf</h1>
+    </div>
+
+    <div id="message-box"></div>
+
+    <div id="main-content">
+        
+        <div class="top-half">
+            <div class="input-card">
+                <h2 class="card-title">Build Your Digital Library</h2>
+                <p>Add books by ISBN and create a beautiful shelf to share.</p>
+
+                <div class="input-area">
+                    <input type="text" id="isbn-input" placeholder="Enter ISBN code (e.g., 9780007380459)">
+                    <button id="add-book-btn" class="btn btn-dark">Add Book</button>
+                </div>
+                
+                <p style="font-size: 12px; opacity: 0.7;">
+                    Try: 9780007380459 (Howl's Moving Castle), 9780061120084 (To Kill a Mockingbird)
+                </p>
+                
+            </div>
+        </div>
+
+        <div class="container">
+            <button id="clear-shelf-btn" class="btn-dark">Clear Shelf</button>
+            <section id="bookshelf-area" class="bookshelf-area">
+               
+            </section>
+        </div>
+
+        <div class="footer-nav">
+            <button id="main-faq-btn" class="btn btn-dark">FAQ</button>
+        </div>
+    </div>
+
+    <div id="welcome-popup" class="popup-overlay">
+        <div class="popup-box welcome-box">
+            <span id="welcome-close-btn" class="close-btn">&times;</span>
+            <h2 class="popup-title">Welcome to PixelShelf</h2>
+            <p>Where you can bring your E-books to life with a digital bookshelf!</p>
+            <div style="margin-top: 20px;">
+                <button id="welcome-to-faq-btn" class="btn btn-dark">How do I use this site?</button>
+                <button id="welcome-to-main-btn" class="btn btn-light">Build your PixelShelf!</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="faq-popup" class="popup-overlay hidden">
+        <div class="popup-box faq-box">
+             <span id="faq-close-btn" class="close-btn">&times;</span>
+             <h2 class="popup-title">Bring your E-books to life with PixelShelf.</h2>
+
+             <div class="faq-content-box">
+                <h3 class="faq-question">How does PixelShelf work?</h3>
+                <p>When you want to add a book to your PixelShelf, search up its ISBN to populate your bookshelf!</p>
+
+                <h3 class="faq-question">What is an ISBN &amp; where can I find it?</h3>
+                <p>An ISBN, or **International Standard Book Number**, is a unique 13-digit number that identifies a book.</p>
+                <p>ISBN's can be found on the barcode of a physical book, or you can look it up on any search engine or book catalogue website (e.g., Goodreads, The StoryGraph, Hardcover.app, etc.)</p>
+            </div>
+            <button id="faq-to-main-btn" class="btn btn-light">Build your PixelShelf!</button>
+        </div>
+    </div>
+
+    <script>
+ 
+        const welcomePopup = document.getElementById('welcome-popup');
+        const faqPopup = document.getElementById('faq-popup');
+        const mainContent = document.getElementById('main-content');
+        
+        // Buttons
+        const welcomeToFaqBtn = document.getElementById('welcome-to-faq-btn');
+        const welcomeToMainBtn = document.getElementById('welcome-to-main-btn');
+        const faqToMainBtn = document.getElementById('faq-to-main-btn');
+        const faqCloseBtn = document.getElementById('faq-close-btn');
+        const welcomeCloseBtn = document.getElementById('welcome-close-btn');
+        const mainFaqBtn = document.getElementById('main-faq-btn');
+        
+        // Input Area
+        const addBookBtn = document.getElementById('add-book-btn');
+        const isbnInput = document.getElementById('isbn-input');
+        const clearShelfBtn = document.getElementById('clear-shelf-btn');
+        const bookshelfArea = document.getElementById('bookshelf-area');
+        const messageBox = document.getElementById('message-box');
+
+        let userBooks = [];
+
+        function saveLocalBooks() {
+            localStorage.setItem('pixelShelf_books', JSON.stringify(userBooks));
+        }
+
+        function loadLocalBooks() {
+            const stored = localStorage.getItem('pixelShelf_books');
+            if (stored) {
+                userBooks = JSON.parse(stored);
+                renderBookshelf(userBooks);
+            } else {
+                renderBookshelf([]);
+            }
+        }
+
+        function showMainContent() {
+            welcomePopup.classList.add('hidden');
+            faqPopup.classList.add('hidden');
+        }
+
+        function showFaqPopup() {
+            welcomePopup.classList.add('hidden');
+            faqPopup.classList.remove('hidden');
+        }
+        
+        function initialize() {
+            welcomePopup.classList.remove('hidden');
+            faqPopup.classList.add('hidden');
+            loadLocalBooks(); // Load books on startup
+            if(window.lucide) window.lucide.createIcons();
+        }
+
+        // Event Listeners
+        welcomeToFaqBtn.addEventListener('click', showFaqPopup);
+        welcomeToMainBtn.addEventListener('click', showMainContent);
+        welcomeCloseBtn.addEventListener('click', showMainContent);
+        faqToMainBtn.addEventListener('click', showMainContent);
+        faqCloseBtn.addEventListener('click', showMainContent);
+        mainFaqBtn.addEventListener('click', showFaqPopup);
+        
+        document.addEventListener('DOMContentLoaded', initialize);
+
+        function showMessage(text, isError = false) {
+            messageBox.textContent = text;
+            messageBox.style.borderLeftColor = isError ? '#e57373' : '#B38B58';
+            messageBox.classList.add('visible'); 
+            setTimeout(() => {
+                messageBox.classList.remove('visible');
+            }, 3000);
+        }
+
+        async function fetchBookData(isbn) {
+            showMessage("Searching for book...");
+            const cleanIsbn = isbn.replace(/[-\s]/g, '');
+            const url = `https://www.googleapis.com/books/v1/volumes?q=isbn:${cleanIsbn}`;
+
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+
+                if (data.items && data.items.length > 0) {
+                    const info = data.items[0].volumeInfo;
+                    let cover = info.imageLinks?.thumbnail || info.imageLinks?.smallThumbnail || '';
+                    if (cover && cover.startsWith('http:')) cover = cover.replace('http:', 'https:');
+
+                    return {
+                        isbn: cleanIsbn,
+                        title: info.title || "Unknown Title",
+                        authors: info.authors || ["Unknown Author"],
+                        coverUrl: cover
+                    };
+                } else {
+                    showMessage("Book not found.", true);
+                    return null;
+                }
+            } catch (error) {
+                console.error(error);
+                showMessage("Error fetching data.", true);
+                return null;
+            }
+        }
+
+        // Add Book
+        addBookBtn.addEventListener('click', async () => {
+            const isbn = isbnInput.value.trim();
+            if (!isbn) return showMessage("Please enter an ISBN.", true);
+
+            // Check duplicates
+            const cleanIsbn = isbn.replace(/[-\s]/g, '');
+            if (userBooks.some(b => b.isbn === cleanIsbn)) return showMessage("Book already on shelf!", true);
+
+            const bookData = await fetchBookData(isbn);
+            
+            if (bookData) {
+                
+                if (window.booksRef) {
+                    try {
+                        await window.setDoc(window.doc(window.booksRef, bookData.isbn), {
+                            ...bookData,
+                            addedAt: Date.now()
+                        });
+                        showMessage("Book added!");
+                        isbnInput.value = "";
+                    } catch (e) {
+                        console.error(e);
+                        showMessage("Database error.", true);
+                    }
+                } 
+                
+                else {
+                    const newBook = { ...bookData, addedAt: Date.now() };
+                    userBooks.push(newBook);
+                    userBooks.sort((a, b) => (a.addedAt || 0) - (b.addedAt || 0));
+                    saveLocalBooks();
+                    renderBookshelf(userBooks);
+                    showMessage("Book added!");
+                    isbnInput.value = "";
+                }
+            }
+        });
+
+        // Remove Book
+        window.removeBookFromShelf = async function(isbn) {
+            if (window.booksRef) {
+                try {
+                    await window.deleteDoc(window.doc(window.booksRef, isbn));
+                    showMessage("Book removed.");
+                } catch (e) { console.error(e); }
+            } else {
+                userBooks = userBooks.filter(b => b.isbn !== isbn);
+                saveLocalBooks();
+                renderBookshelf(userBooks);
+                showMessage("Book removed.");
+            }
+        };
+
+        // Clear Shelf
+        clearShelfBtn.addEventListener('click', async () => {
+            if (confirm("Are you sure you want to clear your shelf?")) {
+                if (window.booksRef) {
+                    if (userBooks.length === 0) return;
+                    const promises = userBooks.map(b => window.deleteDoc(window.doc(window.booksRef, b.isbn)));
+                    await Promise.all(promises);
+                    showMessage("Shelf cleared.");
+                } else {
+                    userBooks = [];
+                    saveLocalBooks();
+                    renderBookshelf(userBooks);
+                    showMessage("Shelf cleared.");
+                }
+            }
+        });
+
+        
+        // --- 6. RENDER LOGIC (UPDATED FOR 4 BOOKS PER ROW & BACKGROUND) ---
+        function renderBookshelf(books) {
+            bookshelfArea.innerHTML = '';
+
+            if (!books || books.length === 0) {
+                bookshelfArea.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #363D34; opacity: 0.8;">
+                        <p style="font-size: 18px;">Your bookshelf is empty.</p>
+                        <p style="font-size: 14px;">Add books using ISBN codes above!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Split books into chunks of 4
+            const chunkSize = 4;
+            for (let i = 0; i < books.length; i += chunkSize) {
+                const chunk = books.slice(i, i + chunkSize);
+                
+                // Create Row Container (Solid Background Shelf)
+                const row = document.createElement('div');
+                row.className = 'shelf-row';
+
+                // Grid for the books in this row
+                const grid = document.createElement('div');
+                grid.className = 'shelf-row-grid';
+
+                chunk.forEach(book => {
+                    const item = document.createElement('div');
+                    item.className = 'book-item';
+                    
+                    let imgHtml = '';
+                    if (book.coverUrl) {
+                        imgHtml = `<img src="${book.coverUrl}" alt="${book.title}" class="book-cover-img">`;
+                    } else {
+                        imgHtml = `<div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; color:#B38B58; padding:10px; text-align:center;">${book.title}</div>`;
+                    }
+
+                    item.innerHTML = `
+                        <!-- Matches .book-cover-container from style.css -->
+                        <div class="book-cover-container">
+                            ${imgHtml}
+                            <button class="delete-btn delete-book-btn" onclick="removeBookFromShelf('${book.isbn}')">
+                                <i data-lucide="x" style="width:14px; height:14px;"></i>
+                            </button>
+                        </div>
+                        <div class="book-tooltip">
+                            <strong>${book.title}</strong><br>
+                            ${book.authors.join(', ')}
+                        </div>
+                    `;
+                    grid.appendChild(item);
+                });
+
+                row.appendChild(grid);
+
+                // Add Shelf Decorations (Wood bars) to the bottom of the row
+                const decoration = document.createElement('div');
+                decoration.className = 'shelf-decoration';
+                decoration.innerHTML = `
+                    <div class="shelf-bar-dark"></div>
+                    <div class="shelf-bar-light"></div>
+                `;
+                row.appendChild(decoration);
+
+                bookshelfArea.appendChild(row);
+            }
+            
+            if(window.lucide) window.lucide.createIcons();
+        }
+
+        
+        window.startBookshelfListener = function() {
+            if (!window.booksRef) return;
+            window.onSnapshot(window.booksRef, (snapshot) => {
+                userBooks = [];
+                snapshot.forEach(doc => { userBooks.push(doc.data()); });
+                userBooks.sort((a, b) => (a.addedAt || 0) - (b.addedAt || 0));
+                renderBookshelf(userBooks);
+            });
+        };
+    </script>
+</body>
+</html>
