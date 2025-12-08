@@ -314,7 +314,7 @@
         });
 
         
-        // --- 6. RENDER LOGIC (UPDATED FOR 4 BOOKS PER ROW & BACKGROUND) ---
+        // --- 6. RENDER LOGIC ---
         function renderBookshelf(books) {
             bookshelfArea.innerHTML = '';
 
@@ -370,7 +370,7 @@
 
                 row.appendChild(grid);
 
-                // Add Shelf Decorations (Wood bars) to the bottom of the row
+                // Add Shelf Decorations
                 const decoration = document.createElement('div');
                 decoration.className = 'shelf-decoration';
                 decoration.innerHTML = `

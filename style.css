@@ -64,13 +64,10 @@ body {
     }
 
     .bottom-container {
-    /* the bottom containers also get a bit more spacing between them*/
     width: 30%;
     }
 
     img {
-    /*this translates to make the photo the size of the container and
-    adjust the height accordingly*/
     max-width: 100%;
     height: auto;
     }
@@ -276,13 +273,11 @@ header {
     border-radius: 2px;
 }
 
-/* Individual Book Styling */
 .book-item {
     display: flex;
     flex-direction: column;
     align-items: center;
     position: relative;
-    /* Initial animation */
     animation: fadeIn 0.5s ease;
 }
 
@@ -300,7 +295,7 @@ header {
     box-shadow: 5px 5px 15px rgba(0,0,0,0.3);
     transition: transform 0.3s ease, box-shadow 0.3s ease;
     position: relative;
-    background-color: #363D34; /* Placeholder color */
+    background-color: #363D34;
 }
 
 .book-cover-wrapper:hover,
@@ -316,7 +311,6 @@ header {
     object-fit: cover;
 }
 
-/* Hover Delete Button */
 .delete-book-btn {
     position: absolute;
     top: 5px;
@@ -341,7 +335,6 @@ header {
     opacity: 1;
 }
 
-/* Tooltip style for title on hover */
 .book-tooltip {
     position: absolute;
     bottom: -50px;
@@ -365,7 +358,6 @@ header {
     opacity: 1;
 }
 
-/* Toast Message */
 #message-box {
     position: fixed;
     top: 20px;
@@ -382,27 +374,26 @@ header {
 }
 
 .shelf-row {
-    background-color: #363D34; /* Solid dark background */
+    background-color: #363D34;
     border-radius: 8px;
-    padding: 40px 30px 25px 30px; /* Top padding for space, bottom for shelf decoration */
-    margin-bottom: 50px; /* Space between shelves */
+    padding: 40px 30px 25px 30px; 
+    margin-bottom: 50px; 
     position: relative;
     box-shadow: 0 10px 25px rgba(0,0,0,0.3);
     width: 100%;
-    max-width: 900px; /* Limit width for 4 books */
+    max-width: 900px; 
     margin-left: auto;
     margin-right: auto;
 }
 
 .shelf-row-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr); /* Exactly 4 columns */
+    grid-template-columns: repeat(4, 1fr);
     gap: 20px;
     justify-items: center;
-    align-items: end; /* Align books to the bottom of the shelf */
+    align-items: end;
 }
 
-/* Decoration bars positioned absolutely at the bottom of each .shelf-row */
 .shelf-decoration {
     position: absolute;
     bottom: 0;
@@ -446,7 +437,7 @@ header {
     }
 
     .shelf-row-grid {
-        grid-template-columns: repeat(2, 1fr); /* 2x2 on mobile for better visibility */
+        grid-template-columns: repeat(2, 1fr);
         gap: 15px;
     }
     .shelf-row {
