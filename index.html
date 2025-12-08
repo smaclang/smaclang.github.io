@@ -314,7 +314,7 @@
         });
 
         
-        // --- 6. RENDER LOGIC ---
+        // --- 6. BOOKSHELF ---
         function renderBookshelf(books) {
             bookshelfArea.innerHTML = '';
 
@@ -328,16 +328,13 @@
                 return;
             }
 
-            // Split books into chunks of 4
             const chunkSize = 4;
             for (let i = 0; i < books.length; i += chunkSize) {
                 const chunk = books.slice(i, i + chunkSize);
                 
-                // Create Row Container (Solid Background Shelf)
                 const row = document.createElement('div');
                 row.className = 'shelf-row';
 
-                // Grid for the books in this row
                 const grid = document.createElement('div');
                 grid.className = 'shelf-row-grid';
 
@@ -370,7 +367,6 @@
 
                 row.appendChild(grid);
 
-                // Add Shelf Decorations
                 const decoration = document.createElement('div');
                 decoration.className = 'shelf-decoration';
                 decoration.innerHTML = `
