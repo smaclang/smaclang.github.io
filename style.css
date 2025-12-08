@@ -173,7 +173,10 @@ body {
     cursor: pointer;
 }
 
-/* --- MAIN PAGE STYLING (The Shelf Content) --- */
+.clear-shelf-btn {
+    margin-bottom: 20px;
+    margin-right: 20px;
+}
 
 .main-page-layout {
     min-height: 100vh;
