@@ -129,6 +129,13 @@ body {
     margin-bottom: 20px;
 }
 
+.popup-box-buttons {
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+}
 .close-btn {
     position: absolute;
     top: 10px;
